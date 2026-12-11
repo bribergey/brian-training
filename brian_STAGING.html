@@ -1768,26 +1768,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-async function sbGet(table, params = '', schema = '') {
-  const schemaHeaders = schema ? { 'Accept-Profile': schema } : {};
-  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: getSupabaseHeaders(schemaHeaders) });
+async function sbGet(table, params = '') {
+  const r = await fetch(`${SB_URL}/rest/v1/${table}?${params}`, { headers: getSupabaseHeaders({ 'Accept-Profile': 'training' }) });
   if (!r.ok) throw new Error(await r.text());
   return r.json();
 }
-async function sbPost(table, body, schema = '') {
-  const schemaHeaders = schema ? { 'Content-Profile': schema } : {};
+async function sbPost(table, body) {
   const r = await fetch(`${SB_URL}/rest/v1/${table}`, {
-    method: 'POST', headers: getSupabaseHeaders({ 'Prefer': 'return=minimal', ...schemaHeaders }),
+    method: 'POST', headers: getSupabaseHeaders({ 'Prefer': 'return=minimal', 'Content-Profile': 'training' }),
     body: JSON.stringify(body)
   });
   if (!r.ok) throw new Error(await r.text());
 }
-async function sbPatch(table, id, body, params = '', schema = '') {
+async function sbPatch(table, id, body, params = '') {
   const query = params ? `id=eq.${encodeURIComponent(id)}&${params}` : `id=eq.${encodeURIComponent(id)}`;
-  const schemaHeaders = schema ? { 'Content-Profile': schema } : {};
   const r = await fetch(`${SB_URL}/rest/v1/${table}?${query}`, {
     method: 'PATCH',
-    headers: getSupabaseHeaders({ 'Prefer': 'return=representation', ...schemaHeaders }),
+    headers: getSupabaseHeaders({ 'Prefer': 'return=representation', 'Content-Profile': 'training' }),
     body: JSON.stringify(body)
   });
   if (!r.ok) throw new Error(await r.text());
@@ -1795,12 +1792,11 @@ async function sbPatch(table, id, body, params = '', schema = '') {
   if (!rows.length) throw new Error('No rows updated — record not found or permission denied');
   return rows[0];
 }
-async function sbDelete(table, id, params = '', schema = '') {
+async function sbDelete(table, id, params = '') {
   const query = params ? `id=eq.${encodeURIComponent(id)}&${params}` : `id=eq.${encodeURIComponent(id)}`;
-  const schemaHeaders = schema ? { 'Content-Profile': schema } : {};
   const r = await fetch(`${SB_URL}/rest/v1/${table}?${query}`, {
     method: 'DELETE',
-    headers: getSupabaseHeaders({ 'Prefer': 'return=representation', ...schemaHeaders })
+    headers: getSupabaseHeaders({ 'Prefer': 'return=representation', 'Content-Profile': 'training' })
   });
   if (!r.ok) throw new Error(await r.text());
   const rows = await r.json();
@@ -4573,7 +4569,7 @@ function dailyNumber(value) {
 
 async function loadDailyLogs(force = false) {
   if (dailyLogs && !force) return dailyLogs;
-  dailyLogs = await sbGet(TABLES.dailyLogs, withUserScope('select=*&order=log_date.desc,updated_at.desc'), 'training');
+  dailyLogs = await sbGet(TABLES.dailyLogs, withUserScope('select=*&order=log_date.desc,updated_at.desc'));
   return dailyLogs;
 }
 
@@ -4581,8 +4577,7 @@ async function loadNutritionMemory(force = false) {
   if (nutritionMemory && !force) return nutritionMemory;
   nutritionMemory = await sbGet(
     TABLES.nutritionMemory,
-    withUserScope('select=*&order=user_confirmed.desc,times_used.desc,last_used_at.desc&limit=100'),
-    'training'
+    withUserScope('select=*&order=user_confirmed.desc,times_used.desc,last_used_at.desc&limit=100')
   );
   return nutritionMemory;
 }
@@ -5235,9 +5230,9 @@ async function dailySaveFoodAsUsual(button) {
       last_used_at: new Date().toISOString()
     };
     if (existing?.id) {
-      await sbPatch(TABLES.nutritionMemory, existing.id, body, withUserScope(), 'training');
+      await sbPatch(TABLES.nutritionMemory, existing.id, body, withUserScope());
     } else {
-      await sbPost(TABLES.nutritionMemory, body, 'training');
+      await sbPost(TABLES.nutritionMemory, body);
     }
     await loadNutritionMemory(true);
     const savedMemory = (nutritionMemory || []).find(memory => memory.canonical_key === body.canonical_key);
@@ -5254,7 +5249,7 @@ async function dailySaveFoodAsUsual(button) {
         ? { ...entry, memory_id: savedMemory.id, memory_source_description: description, memory_quantity: 1,
             nutrition: linkedNutrition }
         : entry);
-      await sbPatch(TABLES.dailyLogs, log.id, { food_entries: linkedEntries }, withUserScope(), 'training');
+      await sbPatch(TABLES.dailyLogs, log.id, { food_entries: linkedEntries }, withUserScope());
       await loadDailyLogs(true);
     }
     dailyRefreshUsualFoods();
@@ -5414,7 +5409,7 @@ async function dailySaveUsualFood(button) {
         needs_reestimate: true
       });
     }
-    await sbPatch(TABLES.nutritionMemory, memory.id, changes, withUserScope(), 'training');
+    await sbPatch(TABLES.nutritionMemory, memory.id, changes, withUserScope());
     if (recalculationNeeded) {
       await sbFunction('nutrition-analyze-food', {
         environment: ENV,
@@ -5458,7 +5453,7 @@ async function dailyDeleteUsualFood(button) {
   button.disabled = true;
   button.classList.add('is-working');
   try {
-    await sbDelete(TABLES.nutritionMemory, memory.id, withUserScope(), 'training');
+    await sbDelete(TABLES.nutritionMemory, memory.id, withUserScope());
     await loadNutritionMemory(true);
     dailyRefreshUsualFoods();
   } catch (error) {
@@ -5692,9 +5687,9 @@ async function saveDailyLog() {
 
   try {
     if (dailyEditingId) {
-      await sbPatch(TABLES.dailyLogs, dailyEditingId, body, withUserScope(), 'training');
+      await sbPatch(TABLES.dailyLogs, dailyEditingId, body, withUserScope());
     } else {
-      await sbPost(TABLES.dailyLogs, { ...body, user_id: getActiveUserIdOrThrow() }, 'training');
+      await sbPost(TABLES.dailyLogs, { ...body, user_id: getActiveUserIdOrThrow() });
     }
     try { await dailyDeletePhotoPaths(removedPhotoPaths); }
     catch (error) { console.warn('Daily Log saved, but an old photo could not be cleaned up.', error); }
@@ -5971,14 +5966,13 @@ async function nutritionEnsureTarget(date, force = false) {
   });
   const existing = await sbGet(
     TABLES.nutritionTargets,
-    withUserScope('select=*&target_date=eq.' + encodeURIComponent(date) + '&limit=1'),
-    'training'
+    withUserScope('select=*&target_date=eq.' + encodeURIComponent(date) + '&limit=1')
   );
   const row = existing[0] || null;
   if (!row || row.input_hash !== target.input_hash) {
     const body = { ...target, user_id: getActiveUserIdOrThrow() };
-    if (row?.id) await sbPatch(TABLES.nutritionTargets, row.id, body, withUserScope(), 'training');
-    else await sbPost(TABLES.nutritionTargets, body, 'training');
+    if (row?.id) await sbPatch(TABLES.nutritionTargets, row.id, body, withUserScope());
+    else await sbPost(TABLES.nutritionTargets, body);
   }
   const result = { ...(row || {}), ...target };
   nutritionTargetCache.set(date, result);
@@ -6278,8 +6272,7 @@ function nutritionAnalyzeSelectedDay(options = {}) {
       const requested = new Map(entries.map(entry => [entry.id, entry]));
       const latestRows = await sbGet(
         TABLES.dailyLogs,
-        withUserScope('select=*&log_date=eq.' + encodeURIComponent(analysisDate) + '&limit=1'),
-        'training'
+        withUserScope('select=*&log_date=eq.' + encodeURIComponent(analysisDate) + '&limit=1')
       );
       const latestLog = latestRows[0] || log;
       const foodEntries = (latestLog.food_entries || []).map(entry => {
@@ -6312,7 +6305,7 @@ function nutritionAnalyzeSelectedDay(options = {}) {
             last_analysis: payload.analysis
           }
         }
-      }, withUserScope(), 'training');
+      }, withUserScope());
       await Promise.all([loadDailyLogs(true), loadNutritionMemory(true)]);
       const status = visibleStatus();
       if (status) status.textContent = '✓ Food estimates updated and saved';
@@ -6365,7 +6358,7 @@ async function nutritionToggleFoodComplete() {
           food_logging_completion_source: wasComplete ? 'manual_exclusion' : 'manual'
         }
       }
-    }, withUserScope(), 'training');
+    }, withUserScope());
     await loadDailyLogs(true);
     renderDailyCalendar();
     await renderDailyNutritionSummary();
@@ -6397,8 +6390,7 @@ async function nutritionRememberCorrection(entry, corrected) {
   if (!key) return;
   const matches = await sbGet(
     TABLES.nutritionMemory,
-    withUserScope('select=*&canonical_key=eq.' + encodeURIComponent(key) + '&limit=1'),
-    'training'
+    withUserScope('select=*&canonical_key=eq.' + encodeURIComponent(key) + '&limit=1')
   );
   const body = {
     user_id: getActiveUserIdOrThrow(),
@@ -6430,8 +6422,8 @@ async function nutritionRememberCorrection(entry, corrected) {
     user_confirmed: true,
     last_used_at: new Date().toISOString()
   };
-  if (matches[0]?.id) await sbPatch(TABLES.nutritionMemory, matches[0].id, body, withUserScope(), 'training');
-  else await sbPost(TABLES.nutritionMemory, body, 'training');
+  if (matches[0]?.id) await sbPatch(TABLES.nutritionMemory, matches[0].id, body, withUserScope());
+  else await sbPost(TABLES.nutritionMemory, body);
 }
 
 async function nutritionCorrectEntry(button) {
@@ -6458,7 +6450,7 @@ async function nutritionCorrectEntry(button) {
     item.id === entry.id ? { ...item, nutrition: corrected } : item
   );
   try {
-    await sbPatch(TABLES.dailyLogs, log.id, { food_entries: foodEntries }, withUserScope(), 'training');
+    await sbPatch(TABLES.dailyLogs, log.id, { food_entries: foodEntries }, withUserScope());
     await nutritionRememberCorrection(entry, corrected);
     await Promise.all([loadDailyLogs(true), loadNutritionMemory(true)]);
     renderDailyLogForm();
@@ -6678,7 +6670,7 @@ async function renderNutritionAnalytics() {
     const [, context, targetRows] = await Promise.all([
       loadDailyLogs(true),
       loadNutritionContext(),
-      sbGet(TABLES.nutritionTargets, withUserScope('select=*&order=target_date.asc'), 'training')
+      sbGet(TABLES.nutritionTargets, withUserScope('select=*&order=target_date.asc'))
     ]);
     const sortedLogs = (dailyLogs || []).slice().sort((a, b) => a.log_date.localeCompare(b.log_date));
     const completeLogs = sortedLogs.filter(nutritionFoodLogIsComplete);
