@@ -1,4 +1,5 @@
 """Exercise the Codex presentation/approval/save path against the reserved staging athlete."""
+import argparse
 import json
 from datetime import date,timedelta
 from pathlib import Path
@@ -7,14 +8,14 @@ import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from data import literal
 from planning import template_contract
-from project_coach import LinkedDatabase, prepare_for_chat, save_for_chat
+from project_coach import SHARED_PROJECT, LinkedDatabase, prepare_for_chat, save_for_chat
 from state import State
 
 
-def rehearse():
-    db=LinkedDatabase("staging")
+def rehearse(project_ref=None):
+    db=LinkedDatabase("staging", project_ref)
     original=db.snapshot()
-    live=LinkedDatabase("production")
+    live=LinkedDatabase("production", project_ref)
     brian=live.snapshot()["fingerprint"]
     today=date.today()
     last=max(date.fromisoformat(r['scheduled_date']) for r in original["data"]["program"] if r.get("scheduled_date"))
@@ -77,4 +78,6 @@ def rehearse():
 
 
 if __name__=="__main__":
-    rehearse()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--shared", action="store_true", help="Test only the QA athlete on Lost Plate Apps")
+    rehearse(SHARED_PROJECT if parser.parse_args().shared else None)

@@ -22,21 +22,34 @@ LINKED_CHECKOUT = Path.home() / "Projects/Brian Training"
 PRIVATE_RUNTIME = Path.home() / ".local/share/briq-project-coach"
 
 
+SHARED_PROJECT = "qqrnhowpzecmmibztgul"
+PROJECT_CHECKOUTS = {PROJECT: LINKED_CHECKOUT, SHARED_PROJECT: PRIVATE_RUNTIME / "shared-db"}
+
+
+def active_project_ref():
+    return (PRIVATE_RUNTIME / "active-project").read_text().strip()
+
+
+def checked_checkout(project_ref):
+    checkout = PROJECT_CHECKOUTS.get(project_ref)
+    if checkout is None or (checkout / "supabase/.temp/project-ref").read_text().strip() != project_ref:
+        raise ValueError("The linked database does not match the configured training project.")
+    return checkout
+
+
 class LinkedDatabase(Database):
-    def __init__(self, environment, checkout=LINKED_CHECKOUT):
+    def __init__(self, environment, project_ref=None):
         super().__init__(None, environment)
-        self.checkout = checkout
+        self.project_ref = active_project_ref() if project_ref is None else project_ref
 
     def query(self, sql, readonly=True):
-        ref = (self.checkout / "supabase/.temp/project-ref").read_text().strip()
-        if ref != PROJECT:
-            raise ValueError("The linked database changed. Refresh the deployed coach configuration.")
+        checkout = checked_checkout(self.project_ref)
         with tempfile.NamedTemporaryFile(mode="w", suffix=".sql") as statement:
             statement.write(sql)
             statement.flush()
             result = subprocess.run(
                 ["supabase", "db", "query", "--linked", "-o", "json", "--file", statement.name],
-                cwd=self.checkout, capture_output=True, timeout=120,
+                cwd=checkout, capture_output=True, timeout=120,
             )
         if result.returncode:
             for reason in ("STALE_PROPOSAL", "ALREADY_LOGGED", "DUPLICATE_SESSION", "VERIFY_FAILED"):
@@ -88,6 +101,7 @@ def prepare_for_chat(args, db, state, project, thread):
     with path.open("x") as review:
         review.write(review_text(plan))
     state.proposal(plan)
+    state.set("database:" + plan["id"], db.project_ref)
     state.set("chat:" + plan["id"], thread["id"])
     state.proposal_status(plan["id"], "presented")
     return {"proposal": plan["id"], "review_file": str(path), "reply": approval_words(plan),
@@ -97,6 +111,9 @@ def prepare_for_chat(args, db, state, project, thread):
 def save_for_chat(proposal_id, db, state, project, thread):
     path = review_file(project, proposal_id)
     plan = state.load_proposal(proposal_id)["payload"]
+    # Proposals created before project binding all belong to the dedicated database.
+    if state.get("database:" + proposal_id, PROJECT) != db.project_ref:
+        raise ValueError("The training database changed. Prepare a fresh plan on the current database.")
     if state.get("chat:" + proposal_id) != thread["id"]:
         raise ValueError("This proposal belongs to another chat.")
     if path.read_text() != review_text(plan):
