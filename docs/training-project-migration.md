@@ -25,3 +25,10 @@ During the agreed freeze, finish or preserve local workout and Daily Log drafts,
 Before target writes, rollback can point the apps back to the readied source and reopen it. After target writes, freeze again and reconcile the destination changes and new files back into the source before restoring traffic. Document which database is authoritative throughout. Verify deploys, fresh login, the production QA fixture, historic sessions and signed photo access, then monitor stale-client traffic and errors through an agreed observation window.
 
 Keep the old database, Storage, function sources and private coach state recoverable until acceptance. Test the separate Codex coach against the destination using an athlete-scoped read and compare it with the verified history. Retire only the dedicated Telegram worker after preserving its dated memory, applied evidence, receipts and any outstanding proposals. Confirm the shared project's other workloads, final backup restoration and billing impact before seeking approval to delete the old project.
+
+
+## Hosted staging checkpoint, 11 December 2026
+
+The hosted destination has the training schema, 22 RLS-enabled tables, four invoker views, 59 table policies and six owner-path Storage policies. Its shared-project migration is recorded under `supabase/shared-project/migrations/`. Apply shared-project history only to its named environment. Provision the two buckets with the same privacy, limits and accepted MIME types as the source.
+
+The staging app uses the destination browser endpoint. The marketing invitation form continues to use the source pending notification delivery verification. The existing QA credentials worked on the destination. The training email identities keep their original UUIDs and do not receive the dashboard role. Production traffic and the coach still use the dedicated training project.
