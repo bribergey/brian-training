@@ -54,7 +54,7 @@ When wrapping up meaningful work, explicitly communicate full follow-through:
 ## Training Coach Ownership
 
 - Codex owns engineering, QA, releases, documentation, and ongoing PM for the
-  Telegram coach as well as the app. Brian makes decisions in chat; do not require
+  Codex workout coach as well as the app. Brian makes decisions in chat; do not require
   him to read or maintain Notion to move work forward.
 - Coach source and reviewed instructions live in `coach/`. Read
   `docs/coach-runtime.md` before changing its model, instructions, tools or service.

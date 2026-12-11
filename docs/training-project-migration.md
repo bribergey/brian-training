@@ -1,5 +1,9 @@
 # Move Training into the shared Supabase project
 
+## Retirement completed on 11 December 2026
+
+Brian accepted the live app. The original `brian-training` project was deleted after its frozen data and files were checked against the recovery archive. Supabase listed Lost Plate Apps as healthy after deletion. The production app passed a fresh sign-in and scoped reads. The Codex coach refreshed production history and verified its save destination. The Telegram workout worker is disabled. The sections below document the migration and earlier checkpoints.
+
 ## Staging preparation
 
 The canonical database objects already live in `training`. Older clients read some of them through 17 `public` compatibility views. This branch makes the four staging REST helpers select `training` for every request. The nutrition Edge Function resolves the signed-in user's mapping with the authenticated client in the same schema. The marketing invitation form already supplies the write profile. The production port belongs in the canonical app and marketing files on `main` after staging acceptance.
