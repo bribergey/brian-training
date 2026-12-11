@@ -15,6 +15,8 @@ const expected = [
   ['saved workout selection', 'function rememberSelectedSession'],
   ['analytics lift filters', 'function setLiftFilter'],
   ['real analytics date labels', 'function formatShortDateLabel'],
+  ['visible account card', 'data-auth-card'],
+  ['scoped sign-in fields', "getAuthField('auth-password-input')"],
   ['silent token refresh handling', "event === 'TOKEN_REFRESHED'"],
   ['scoped lift-card sharing', "querySelectorAll('#lift-tracker .lift-card')"],
   ['three-stage Daily Log calendar', 'function dailyLogStage'],
@@ -47,6 +49,7 @@ if (missing.length) {
 const forbidden = [
   ['Daily Log mood scale', "dailyScaleMarkup('mood'"],
   ['Daily Log mood payload', "mood: scaleValue('mood')"],
+  ['global lookup across login cards', "document.getElementById('auth-email-input')"],
   ['obsolete Daily Log calendar footer', 'daily-calendar-footer'],
 ];
 const present = forbidden.filter(([, marker]) => html.includes(marker));
