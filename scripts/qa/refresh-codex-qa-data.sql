@@ -220,7 +220,8 @@ select
   first_calories_at, last_calories_at,
   coalesce((
     select jsonb_agg(
-      (entry - 'memory_id' - 'memory_source_description')
+      (jsonb_set(entry, '{nutrition,photo_paths}', '[]'::jsonb, false)
+         - 'memory_id' - 'memory_source_description')
         || jsonb_build_object('photos', '[]'::jsonb)
       order by ordinal
     )

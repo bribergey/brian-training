@@ -4,16 +4,14 @@
 
 Primary project:
 
-- Name: `brian-training`
-- Ref/project id: `mimvmaotzmacgiziovvi`
-- Region: `us-west-2`
+- Name: `Lost Plate Apps`
+- Ref/project id: `qqrnhowpzecmmibztgul`
+- Region: Singapore
 - Database: Postgres 17
 
 Use the Supabase connector/CLI for read checks and migrations. Follow the Supabase skill guidance when doing auth, RLS, schema, or database work.
 
-Canonical app data lives in the dedicated `training` schema. The legacy `public`
-table names are compatibility views for cached clients and older tooling; new
-code, coach instructions, and SQL should use `training.*`.
+Training uses the `training` schema and private helpers in `training_private`. The browser selects `training` explicitly for REST reads and writes. The shared project's migration history lives under `supabase/shared-project/migrations/`. The top-level migrations describe the retired dedicated project and contain changes to shared settings that are specific to that environment. Verify the CLI's linked project before using database tools.
 
 ## Auth Model
 
@@ -26,14 +24,7 @@ The app uses Supabase Auth and an app-user mapping table.
 
 The frontend resolves the active app user from the authenticated Supabase session, then scopes table access by `user_id`. Legacy anonymous Brian fallback is disabled in production.
 
-Supabase Auth URL settings should include:
-
-- Site URL: `https://briqtraining.com/`
-- Redirect allow-list:
-  - `https://briqtraining.com/`
-  - `https://briqtraining.com/staging/`
-  - `https://bribergey.github.io/brian-training/`
-  - `https://bribergey.github.io/brian-training/staging/`
+The shared Auth directory preserves the training accounts’ original UUIDs and password credentials. Training membership and Lost Plate business roles are managed separately. The project keeps its business Site URL. The training return addresses on the allow-list are `https://briqtraining.com/app/` and `https://briqtraining.com/staging/app/`.
 
 ## Data Model Notes
 

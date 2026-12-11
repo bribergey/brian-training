@@ -20,3 +20,5 @@ jobs:
           node-version: 22
       - name: Verify canonical app behavior
         run: node scripts/check-app-contract.mjs
+      - name: Check training schema routing
+        run: node scripts/check-training-rest.mjs

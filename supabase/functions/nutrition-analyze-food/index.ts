@@ -501,7 +501,8 @@ export default {
       if (!authUserId) return jsonError("Authenticated user could not be resolved.", 401, "auth_mapping_failed")
 
       const appUsersTable = environment === "production" ? "app_users" : "app_users_staging"
-      const { data: mappedUser, error: mappingError } = await supabaseAdmin
+      const { data: mappedUser, error: mappingError } = await supabase
+        .schema("training")
         .from(appUsersTable)
         .select("user_id")
         .eq("auth_user_id", authUserId)
