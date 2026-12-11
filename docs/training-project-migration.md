@@ -32,3 +32,8 @@ Keep the old database, Storage, function sources and private coach state recover
 The hosted destination has the training schema, 22 RLS-enabled tables, four invoker views, 59 table policies and six owner-path Storage policies. Its shared-project migration is recorded under `supabase/shared-project/migrations/`. Apply shared-project history only to its named environment. Provision the two buckets with the same privacy, limits and accepted MIME types as the source.
 
 The staging app and both staging invitation routes use the destination. The invitation trigger calls the destination notification function with gateway authentication and a private webhook secret. A single labeled staging notification reached the owner’s inbox. Historical invitation imports must suppress this trigger within their transaction. During the final freeze, merge requests received by both projects, check their IDs and normalized emails, and retain notification timestamps without replaying emails. The existing QA credentials worked on the destination. The training email identities keep their original UUIDs and do not receive the dashboard role. Production traffic and the coach still use the dedicated training project.
+
+
+### Staging photo references
+
+Some historical staging entries referenced production object keys. For each attached photo, match the source path and owner to the active staging athlete, verify the original bytes against the private manifest, and create a separate object in that athlete’s staging folder. Verify the downloaded copy before updating the attachment and its nutrition estimate’s corresponding `photo_paths` in one transaction. The synthetic QA mirror strips attachment and estimate paths. Keep production photo keys intact for the final copy.
