@@ -6874,19 +6874,19 @@ function getAuthCardMarkup() {
         <div class="input-group">
           <label class="input-label">New password</label>
           <div class="auth-password-row">
-            <input type="password" id="auth-new-password-input" autocomplete="new-password">
+            <input type="password" data-auth-field="auth-new-password-input" autocomplete="new-password">
             <button class="btn auth-password-toggle" type="button" onclick="togglePasswordField('auth-new-password-input', this)">Show</button>
           </div>
         </div>
         <div class="input-group">
           <label class="input-label">Confirm password</label>
           <div class="auth-password-row">
-            <input type="password" id="auth-confirm-password-input" autocomplete="new-password">
+            <input type="password" data-auth-field="auth-confirm-password-input" autocomplete="new-password">
             <button class="btn auth-password-toggle" type="button" onclick="togglePasswordField('auth-confirm-password-input', this)">Show</button>
           </div>
         </div>
-        <button class="btn btn-primary btn-full" id="auth-update-password-btn" type="submit">Save password</button>
-        <div class="auth-form-status" id="auth-form-status"></div>
+        <button class="btn btn-primary btn-full" data-auth-field="auth-update-password-btn" type="submit">Save password</button>
+        <div class="auth-form-status" data-auth-field="auth-form-status"></div>
       </form>
       <div class="auth-inline-actions">
         <button class="btn" type="button" onclick="signOutUser()">Cancel</button>
@@ -6902,28 +6902,28 @@ function getAuthCardMarkup() {
         <form class="auth-account-row" onsubmit="event.preventDefault(); updateAccountEmail();">
           <div class="input-group">
             <label class="input-label">Email</label>
-            <input type="email" id="account-email-input" value="${escapeHtml(signedInEmail)}" autocomplete="email">
+            <input type="email" data-auth-field="account-email-input" value="${escapeHtml(signedInEmail)}" autocomplete="email">
           </div>
-          <button class="btn btn-primary" id="account-email-btn" type="submit">Save</button>
+          <button class="btn btn-primary" data-auth-field="account-email-btn" type="submit">Save</button>
         </form>
-        <div class="auth-form-status" id="auth-form-status"></div>
-        <button class="auth-link-button" id="account-change-password-toggle" type="button" onclick="toggleAccountPasswordPanel()">Change password</button>
-        <form class="auth-form-grid auth-password-panel" id="account-password-panel" onsubmit="event.preventDefault(); updateAccountPassword();">
+        <div class="auth-form-status" data-auth-field="auth-form-status"></div>
+        <button class="auth-link-button" data-auth-field="account-change-password-toggle" type="button" onclick="toggleAccountPasswordPanel()">Change password</button>
+        <form class="auth-form-grid auth-password-panel" data-auth-field="account-password-panel" onsubmit="event.preventDefault(); updateAccountPassword();">
           <div class="input-group">
             <label class="input-label">New password</label>
             <div class="auth-password-row">
-              <input type="password" id="account-new-password-input" autocomplete="new-password">
+              <input type="password" data-auth-field="account-new-password-input" autocomplete="new-password">
               <button class="btn auth-password-toggle" type="button" onclick="togglePasswordField('account-new-password-input', this)">Show</button>
             </div>
           </div>
           <div class="input-group">
             <label class="input-label">Confirm password</label>
             <div class="auth-password-row">
-              <input type="password" id="account-confirm-password-input" autocomplete="new-password">
+              <input type="password" data-auth-field="account-confirm-password-input" autocomplete="new-password">
               <button class="btn auth-password-toggle" type="button" onclick="togglePasswordField('account-confirm-password-input', this)">Show</button>
             </div>
           </div>
-          <button class="btn btn-primary btn-full" id="account-password-btn" type="submit">Save password</button>
+          <button class="btn btn-primary btn-full" data-auth-field="account-password-btn" type="submit">Save password</button>
         </form>
         <div class="auth-inline-actions">
           <button class="btn" type="button" onclick="signOutUser()">Sign out</button>
@@ -6935,26 +6935,26 @@ function getAuthCardMarkup() {
       <form class="auth-form-grid" onsubmit="event.preventDefault(); signInWithPassword();">
         <div class="input-group">
           <label class="input-label">Email</label>
-          <input type="email" id="auth-email-input" placeholder="you@example.com" autocomplete="email">
+          <input type="email" data-auth-field="auth-email-input" placeholder="you@example.com" autocomplete="email">
         </div>
         <div class="input-group">
           <label class="input-label">Password</label>
           <div class="auth-password-row">
-            <input type="password" id="auth-password-input" autocomplete="current-password">
+            <input type="password" data-auth-field="auth-password-input" autocomplete="current-password">
             <button class="btn auth-password-toggle" type="button" onclick="togglePasswordField('auth-password-input', this)">Show</button>
           </div>
         </div>
-        <button class="btn btn-primary btn-full" id="auth-password-btn" type="submit">Sign in</button>
-        <div class="auth-form-status" id="auth-form-status"></div>
+        <button class="btn btn-primary btn-full" data-auth-field="auth-password-btn" type="submit">Sign in</button>
+        <div class="auth-form-status" data-auth-field="auth-form-status"></div>
       </form>
       <div class="auth-secondary-actions">
-        <button class="auth-link-button" id="auth-reset-btn" type="button" onclick="sendPasswordReset()">Reset password</button>
+        <button class="auth-link-button" data-auth-field="auth-reset-btn" type="button" onclick="sendPasswordReset()">Reset password</button>
       </div>
     `;
   }
 
   return `
-    <div class="card" style="margin-bottom:18px">
+    <div class="card" data-auth-card style="margin-bottom:18px">
       <div class="auth-card-row">
         <div class="auth-card-title">${escapeHtml(title)}</div>
       </div>
@@ -7380,8 +7380,14 @@ async function saveProfile() {
   }
 }
 
+function getAuthField(name) {
+  const cards = document.querySelectorAll('[data-auth-card]');
+  const card = Array.from(cards).find(element => element.getClientRects().length > 0);
+  return card?.querySelector(`[data-auth-field="${name}"]`) || null;
+}
+
 function setAuthFormStatus(message, isError = false) {
-  const el = document.getElementById('auth-form-status');
+  const el = getAuthField('auth-form-status');
   if (!el) {
     setStatus(message, isError);
     return;
@@ -7391,7 +7397,7 @@ function setAuthFormStatus(message, isError = false) {
 }
 
 function togglePasswordField(inputId, btn) {
-  const input = document.getElementById(inputId);
+  const input = getAuthField(inputId);
   if (!input) return;
   const nextType = input.type === 'password' ? 'text' : 'password';
   input.type = nextType;
@@ -7399,24 +7405,24 @@ function togglePasswordField(inputId, btn) {
 }
 
 function toggleAccountPasswordPanel() {
-  const panel = document.getElementById('account-password-panel');
-  const btn = document.getElementById('account-change-password-toggle');
+  const panel = getAuthField('account-password-panel');
+  const btn = getAuthField('account-change-password-toggle');
   if (!panel) return;
   const isOpen = panel.classList.toggle('active');
   if (btn) btn.textContent = isOpen ? 'Cancel password change' : 'Change password';
 }
 
 function getAuthEmailValue() {
-  return document.getElementById('auth-email-input')?.value?.trim()
-    || document.getElementById('account-email-input')?.value?.trim()
+  return getAuthField('auth-email-input')?.value?.trim()
+    || getAuthField('account-email-input')?.value?.trim()
     || authSession?.user?.email
     || '';
 }
 
 async function signInWithPassword() {
   const email = getAuthEmailValue();
-  const password = document.getElementById('auth-password-input')?.value || '';
-  const btn = document.getElementById('auth-password-btn');
+  const password = getAuthField('auth-password-input')?.value || '';
+  const btn = getAuthField('auth-password-btn');
   if (!email || !password) {
     setAuthFormStatus('Enter your email and password.', true);
     return;
@@ -7459,10 +7465,10 @@ async function signInWithPassword() {
 
 async function sendPasswordReset() {
   const email = getAuthEmailValue();
-  const btn = document.getElementById('auth-reset-btn');
+  const btn = getAuthField('auth-reset-btn');
   if (!email) {
     setAuthFormStatus('Enter your email, then use Reset password.', true);
-    document.getElementById('auth-email-input')?.focus();
+    getAuthField('auth-email-input')?.focus();
     return;
   }
 
@@ -7500,9 +7506,9 @@ async function sendPasswordReset() {
 }
 
 async function updateRecoveredPassword() {
-  const password = document.getElementById('auth-new-password-input')?.value || '';
-  const confirmation = document.getElementById('auth-confirm-password-input')?.value || '';
-  const btn = document.getElementById('auth-update-password-btn');
+  const password = getAuthField('auth-new-password-input')?.value || '';
+  const confirmation = getAuthField('auth-confirm-password-input')?.value || '';
+  const btn = getAuthField('auth-update-password-btn');
   if (!password || !confirmation) {
     setAuthFormStatus('Enter and confirm your new password.', true);
     return;
@@ -7548,9 +7554,9 @@ async function updateRecoveredPassword() {
 }
 
 async function updateAccountEmail() {
-  const email = document.getElementById('account-email-input')?.value?.trim() || '';
+  const email = getAuthField('account-email-input')?.value?.trim() || '';
   const currentEmail = authSession?.user?.email || '';
-  const btn = document.getElementById('account-email-btn');
+  const btn = getAuthField('account-email-btn');
   if (!email) {
     setAuthFormStatus('Enter an email address.', true);
     return;
@@ -7590,9 +7596,9 @@ async function updateAccountEmail() {
 }
 
 async function updateAccountPassword() {
-  const password = document.getElementById('account-new-password-input')?.value || '';
-  const confirmation = document.getElementById('account-confirm-password-input')?.value || '';
-  const btn = document.getElementById('account-password-btn');
+  const password = getAuthField('account-new-password-input')?.value || '';
+  const confirmation = getAuthField('account-confirm-password-input')?.value || '';
+  const btn = getAuthField('account-password-btn');
   if (!password || !confirmation) {
     setAuthFormStatus('Enter and confirm your new password.', true);
     return;
@@ -7623,8 +7629,8 @@ async function updateAccountPassword() {
       'Password update'
     );
     if (error) throw error;
-    const newPasswordInput = document.getElementById('account-new-password-input');
-    const confirmPasswordInput = document.getElementById('account-confirm-password-input');
+    const newPasswordInput = getAuthField('account-new-password-input');
+    const confirmPasswordInput = getAuthField('account-confirm-password-input');
     if (newPasswordInput) newPasswordInput.value = '';
     if (confirmPasswordInput) confirmPasswordInput.value = '';
     setAuthFormStatus('Password saved.');
@@ -7640,8 +7646,8 @@ async function updateAccountPassword() {
 }
 
 async function sendSignInLink() {
-  const email = document.getElementById('auth-email-input')?.value?.trim();
-  const btn = document.getElementById('auth-email-link-btn');
+  const email = getAuthField('auth-email-input')?.value?.trim();
+  const btn = getAuthField('auth-email-link-btn');
   if (!email) {
     setAuthFormStatus('Enter an email first.', true);
     return;
