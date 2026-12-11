@@ -48,7 +48,6 @@ Phase 3 multi-user auth was completed on 2026-06-19. Production login works for 
 
 - smoother onboarding/admin flow
 - real second-user onboarding
-- Telegram coach multi-user instructions
 - iPhone Home Screen/PWA login polish
 - longer-term environment cleanup
 
@@ -58,6 +57,4 @@ Active Phase 4 work starts from:
 - `docs/coach-multi-user-operations.md`: coach and Telegram guardrails for multi-user reads/writes.
 - `docs/phase4-5-coach-rollout.md`: user-specific coach templates and test prompts.
 
-The Telegram coach is being migrated from OpenClaw to a dedicated Codex runtime.
-Codex owns ongoing coach PM and maintenance. See `docs/coach-runtime.md` for the
-verified runtime status, instruction sources, tests, cutover and rollback.
+Brian uses the private Brian’s Workout Coach project in Codex. It reads his production history and saves approved plans in Lost Plate Apps. The dedicated Telegram worker was retired on 11 December 2026. See `docs/coach-runtime.md` for the current service and its operating history.
