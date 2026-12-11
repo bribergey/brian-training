@@ -19,6 +19,7 @@ const expected = [
   ['scoped sign-in fields', "getAuthField('auth-password-input')"],
   ['silent token refresh handling', "event === 'TOKEN_REFRESHED'"],
   ['scoped lift-card sharing', "querySelectorAll('#lift-tracker .lift-card')"],
+  ['food photo upload support', 'const DAILY_PHOTO_LIMIT = 5'],
   ['three-stage Daily Log calendar', 'function dailyLogStage'],
   ['Daily Log sleep stepper', "stepperHtml('daily-sleep-duration'"],
   ['Daily Log work-hours stepper', "stepperHtml('daily-work-hours'"],
@@ -36,7 +37,11 @@ const expected = [
 if (appFile === 'brian_STAGING.html') {
   expected.push(
     ['staging environment', "const ENV = 'staging'"],
-    ['food photo upload support', 'const DAILY_PHOTO_LIMIT = 5'],
+  );
+} else {
+  expected.push(
+    ['production environment', "const ENV = 'production'"],
+    ['production photo storage prefix', "ENV === 'production' ? 'production' : 'staging'"],
   );
 }
 
