@@ -23,11 +23,11 @@ Read these files before non-trivial work:
 
 ## Current Production State
 
-As of 2026-06-19, Phase 3 multi-user auth is complete:
+Production cutover on 2026-12-11:
 
 - Production URL: `https://briqtraining.com/`
 - Staging URL: `https://briqtraining.com/staging/`
-- Supabase project: `brian-training`, ref `mimvmaotzmacgiziovvi`
+- Supabase project: `Lost Plate Apps`, ref `qqrnhowpzecmmibztgul`, schema `training`. Use its separate migration history under `supabase/shared-project/migrations/`.
 - Production strict auth is live; legacy Brian fallback is disabled.
 - Brian's auth user maps to app `user_id = brian`.
 - Production user data is behind authenticated RLS. Anonymous access to user-owned production data is removed.
@@ -67,3 +67,5 @@ When wrapping up meaningful work, explicitly communicate full follow-through:
 - Update the runtime/runbook, instruction version, tests, deployment status and
   Notion checkpoint whenever coach behavior changes. Summarize the choices here
   in chat so Brian can work with Codex on future updates.
+
+Brian uses **Brian’s Workout Coach** in Codex. Coaching chats read production and save only approved production plans for Brian. Staging rehearsals belong to the separate engineering workflow. See `docs/coach-runtime.md`.

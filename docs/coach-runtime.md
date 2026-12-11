@@ -3,6 +3,10 @@
 Codex is the PM, engineering and release owner. Brian discusses coaching changes
 in the training project conversation; Notion is the internal project record.
 
+## Codex project in production, 11 December 2026
+
+Brian’s Workout Coach reads and saves in `Lost Plate Apps` (`qqrnhowpzecmmibztgul`), schema `training`. Coaching chats access only production data for `user_id=brian`. Monthly plans, weekly workouts and adjustments require Brian’s exact chat approval. The private reader and writer share an operator-controlled project selector, and the writer checks the project bound to the approval. Engineering rehearsals use a separate command scoped to the staging test athlete. See [the coach implementation](https://github.com/bribergey/brian-training/pull/71) for the source. The dedicated Telegram worker is retired. The older sections below record its operating history and recovery procedure.
+
 ## Implementation status — 2026-09-08
 
 Source branch: `codex/telegram-coach`, [PR #66](https://github.com/bribergey/brian-training/pull/66).

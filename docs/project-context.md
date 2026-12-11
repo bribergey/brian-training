@@ -18,7 +18,7 @@ The app is currently a static HTML/Supabase application.
 - `APP_SOURCES.md`: source-of-truth rules enforced by the app-contract workflow.
 - `.github/workflows/deploy-production.yml`: copies production marketing and app routes to `gh-pages`.
 - `.github/workflows/deploy-staging.yml`: copies staging marketing and app routes to `gh-pages`.
-- `supabase/migrations/`: migration history for schema/RLS/auth work.
+- `supabase/shared-project/migrations/`: schema history for Lost Plate Apps. `supabase/migrations/` contains historical changes specific to the dedicated source.
 
 ## Environments
 
