@@ -3,6 +3,17 @@
 Codex is the PM, engineering and release owner. Brian discusses coaching changes
 in the training project conversation; Notion is the internal project record.
 
+## Codex project approval flow — 2026-12-11
+
+Project instruction version `2026-12-11.2`. Brian's private Workout Coach project supports the same monthly blueprints, weekly prescriptions and targeted adjustments as the Telegram coach. The generic coaching rules and saved app fields are unchanged. The project saves through the reviewed proposal validator and serializable database adapter.
+
+The private project presents an exact review file and a short proposal-specific reply. The installed bridge reads the current desktop chat through the bundled Codex app-server. It checks the project folder, chat ID, preceding assistant presentation, latest matching user message, review contents, 48-hour validity and proposal digest. The write path checks current data and verifies all saved row fields. Retries return the original receipt. The operator runtime and SQLite approvals are separate from the Telegram service. See `coach/project_coach.py`, `coach/project_chat.py` and `coach/approvals.py`.
+
+The private reader and writer use one operator-managed `active-project` file under `~/.local/share/briq-project-coach/`. Each supported project has its own fixed CLI checkout. Every query checks the checkout against the configured project reference. Production currently uses the dedicated training project. After the data checks and while writes are paused, hold `project.lock` and atomically replace `active-project` to switch both commands together. Refresh the context and confirm its recorded project before reopening writes. Pre-cutover approvals stay bound to their original project. Rehearse destination saves with `python3 coach/tests/project_staging_rehearsal.py --shared`, which writes to the synthetic staging athlete only. Retire the Telegram worker after acceptance.
+
+Tests cover a missing or wrong approval, cross-chat replay, altered review contents and idempotent receipts. Staging rehearsals on both the source and Lost Plate Apps saved a synthetic month, week and adjustment and verified the app fields and three receipt replays. It restored the QA fixture and compared Brian's production fingerprint before and after. Production verification consists of real approved plans only. The historical Telegram service continues on its existing release.
+
+
 ## Purposeful exercise notes — 2026-11-02
 
 Instruction version `2026-11-02.1`; bundle SHA256
