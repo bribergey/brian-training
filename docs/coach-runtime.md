@@ -3,6 +3,17 @@
 Codex is the PM, engineering and release owner. Brian discusses coaching changes
 in the training project conversation; Notion is the internal project record.
 
+## Codex project approval flow — 2026-12-11
+
+Project instruction version `2026-12-11.1`. Brian's private Workout Coach project supports the same monthly blueprints, weekly prescriptions and targeted adjustments as the Telegram coach. The generic coaching rules and saved app fields are unchanged. The project saves through the reviewed proposal validator and serializable database adapter.
+
+The private project presents an exact review file and a short proposal-specific reply. The installed bridge reads the current desktop chat through the bundled Codex app-server. It checks the project folder, chat ID, preceding assistant presentation, latest matching user message, review contents, 48-hour validity and proposal digest. The write path checks current data and verifies all saved row fields. Retries return the original receipt. The operator runtime and SQLite approvals are separate from the Telegram service. See `coach/project_coach.py`, `coach/project_chat.py` and `coach/approvals.py`.
+
+Read and save routes currently target the existing training project. At database cutover update the fixed project reference and linked workspace for the coach reader and writer together, invalidate pending plans against the source, re-run synthetic acceptance, then retire the Telegram worker after acceptance.
+
+Tests cover a missing or wrong approval, cross-chat replay, altered review contents and idempotent receipts. The live source staging rehearsal saved a synthetic month, week and adjustment and verified the app fields and three receipt replays. It restored the QA fixture and compared Brian's production fingerprint before and after. Production verification consists of real approved plans only. The historical Telegram service continues on its existing release.
+
+
 ## Purposeful exercise notes — 2026-11-02
 
 Instruction version `2026-11-02.1`; bundle SHA256
