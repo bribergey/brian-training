@@ -1,7 +1,17 @@
-# Telegram Coach Runtime and Maintenance
+# Workout Coach Runtime and Maintenance
 
 Codex is the PM, engineering and release owner. Brian discusses coaching changes
 in the training project conversation; Notion is the internal project record.
+
+## Codex project approval flow, 17 December 2026
+
+Project instruction version `2026-12-17.1`. Coach presents one monthly plan, weekly workout or adjustment and links its exact review. Brian can reply **approve**, **save** or **save it** in the same chat. A direct “Want me to save it?” also accepts “yes” when that is the only question. The command uses the internal proposal ID. A still-current review issued before the update accepts the new replies and its original coded reply.
+
+The bridge checks the latest user reply against the single review in the preceding Coach final. It verifies the review contents, proposal digest, 48-hour approval window, athlete, project and current workout data. A retry returns the original verified receipt. Revisions require a new presentation. See `coach/project_coach.py`, `coach/project_chat.py` and `coach/approvals.py`.
+
+Coach summarizes a revision in ordinary workout terms. The confirmation names the plan, gives the first workout date when relevant and links to the app URL returned by the command. Receipts and field verification stay internal.
+
+The private reader and writer use the production `training` tables in Lost Plate Apps. Engineering can run `python3 coach/tests/project_staging_rehearsal.py --shared` to exercise month, week and adjustment saves on the staging QA athlete. The dedicated Telegram worker and original Supabase project were retired on 11 December.
 
 ## Purposeful exercise notes — 2026-11-02
 

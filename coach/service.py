@@ -2,7 +2,6 @@
 import argparse
 from datetime import datetime
 import fcntl
-import hashlib
 import json
 import logging
 from logging.handlers import RotatingFileHandler
@@ -11,6 +10,7 @@ import threading
 import time
 from zoneinfo import ZoneInfo
 
+from approvals import approve_plan
 from codex_client import CodexClient, CodexError, CodexAuthError
 from data import Database
 from health import report
@@ -103,24 +103,7 @@ class Service:
         return text
 
     def approve(self,proposal_id):
-        stored=self.state.load_proposal(proposal_id)
-        if stored['status']=='applied':return stored['receipt']
-        if stored['status'] not in ('presented','approved'):
-            raise ValueError('This draft was not presented, was replaced, or was declined. Ask for a fresh proposal.')
-        if stored['status']=='presented' and time.time()-stored['created']>48*3600:
-            raise ValueError('This proposal expired. Ask Coach to refresh it.')
-        if not self.config.get('writes_enabled',False):raise ValueError('Workout writes are not enabled yet.')
-        p=stored['payload'];digest=p.pop('digest')
-        if hashlib.sha256(json.dumps(p,sort_keys=True,allow_nan=False).encode()).hexdigest()!=digest:
-            raise ValueError('Proposal integrity check failed')
-        p['digest']=digest
-        if p['environment']!=self.db.environment or p['user_id']!=self.db.user:
-            raise ValueError('Proposal environment does not match this service')
-        self.state.proposal_status(proposal_id,'approved')
-        receipt=self.db.apply(p)
-        self.state.proposal_status(proposal_id,'applied',receipt)
-        self.state.message('service',json.dumps(receipt))
-        return receipt
+        return approve_plan(self.state, self.db, proposal_id, self.config.get('writes_enabled', False))
 
     def handle(self,update):
         if not self.allowed(update):return
