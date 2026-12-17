@@ -35,12 +35,14 @@ def rehearse(project_ref=None):
             plan=state.load_proposal(result["proposal"])["payload"]
             props.append(plan)
             chat["turns"].append({"items":[{"type":"agentMessage","phase":"final_answer",
-                "text":result["review_file"]+" • "+result["reply"]}]})
-            chat["turns"].append({"items":[{"type":"userMessage","content":[{"type":"text","text":result["reply"]}]}]})
+                "text":result["review_file"]+" • Reply approve or save."}]})
+            reply = {"month": "save", "week": "approve", "adjustment": "Save it."}[plan["kind"]]
+            chat["turns"].append({"items":[{"type":"userMessage","content":[{"type":"text","text":reply}]}]})
             return plan
         def save(plan):
             receipt=save_for_chat(plan["id"],db,state,project,chat)
             assert receipt["verified"] and receipt["row_count"]==len(plan["rows"])
+            assert receipt["app_url"] == "https://briqtraining.com/staging/app/"
             assert save_for_chat(plan["id"],db,state,project,chat)==receipt
         try:
             rows=[]

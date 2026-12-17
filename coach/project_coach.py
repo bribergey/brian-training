@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -71,26 +72,41 @@ def review_file(project, proposal_id):
     return project / "private" / "reviews" / (str(uuid.UUID(proposal_id)) + ".txt")
 
 
-def approval_words(plan):
-    return "Save " + plan["id"][:12]
+REVIEW_FILENAME = re.compile(r"\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\.txt\b", re.IGNORECASE)
+SAVE_QUESTION = re.compile(
+    r"(?:^|[.!)]\s+)(?:do you want me to|want me to|should i|would you like me to) "
+    r"save (?:it|this(?: plan| week| workout)?)\?", re.IGNORECASE | re.MULTILINE,
+)
+APPROVAL_REPLIES = {
+    "approve", "approve it", "save", "save it", "yes, save it",
+    "go ahead and save", "go ahead and save it",
+}
 
 
 def authorized_reply(thread, plan, path):
-    """Check the latest user input against a preceding Coach final in this pinned chat."""
-    expected = approval_words(plan).casefold()
-    presented = False
+    """Bind the latest user reply to the single review in the preceding Coach final."""
+    presentation = ""
     authorized = False
     for turn in thread["turns"]:
         for item in turn["items"]:
             if item["type"] == "agentMessage" and item.get("phase") in (None, "final_answer"):
-                message = item.get("text", "")
-                if path.name in message and expected in message.casefold():
-                    presented = True
+                presentation = item.get("text", "")
             elif item["type"] == "userMessage":
                 parts = item["content"]
-                authorized = (presented and len(parts) == 1 and parts[0]["type"] == "text"
-                              and parts[0].get("text", "").strip().casefold() == expected)
-                presented = False
+                reply = ""
+                if len(parts) == 1 and parts[0]["type"] == "text":
+                    reply = parts[0].get("text", "").strip().casefold().rstrip(".!")
+                reviews = set(REVIEW_FILENAME.findall(presentation))
+                # Previously presented reviews may still have the old coded prompt.
+                legacy_reply = "save " + plan["id"][:12]
+                direct_yes = (reply in {"yes", "yes please", "yes, please"}
+                              and presentation.count("?") == 1
+                              and SAVE_QUESTION.search(presentation) is not None)
+                authorized = reviews == {path.name} and (
+                    reply in APPROVAL_REPLIES or direct_yes or
+                    (reply == legacy_reply and legacy_reply in presentation.casefold())
+                )
+                presentation = ""
     return authorized
 
 
@@ -104,7 +120,8 @@ def prepare_for_chat(args, db, state, project, thread):
     state.set("database:" + plan["id"], db.project_ref)
     state.set("chat:" + plan["id"], thread["id"])
     state.proposal_status(plan["id"], "presented")
-    return {"proposal": plan["id"], "review_file": str(path), "reply": approval_words(plan),
+    return {"proposal": plan["id"], "review_file": str(path), "reply": "Save",
+            "approval_prompt": "Want me to save it?",
             "environment": db.environment, "rows": len(plan["rows"])}
 
 
@@ -120,7 +137,9 @@ def save_for_chat(proposal_id, db, state, project, thread):
         raise ValueError("Review content changed. Prepare and present a fresh proposal.")
     if not authorized_reply(thread, plan, path):
         raise ValueError("Present the exact review file and wait for Brian's matching reply in this chat.")
-    return approve_plan(state, db, proposal_id, writes_enabled=True)
+    receipt = approve_plan(state, db, proposal_id, writes_enabled=True)
+    app_path = "app/" if db.environment == "production" else "staging/app/"
+    return {**receipt, "app_url": "https://briqtraining.com/" + app_path}
 
 
 def main():

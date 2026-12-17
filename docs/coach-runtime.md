@@ -1,18 +1,17 @@
-# Telegram Coach Runtime and Maintenance
+# Workout Coach Runtime and Maintenance
 
 Codex is the PM, engineering and release owner. Brian discusses coaching changes
 in the training project conversation; Notion is the internal project record.
 
-## Codex project approval flow — 2026-12-11
+## Codex project approval flow, 17 December 2026
 
-Project instruction version `2026-12-11.2`. Brian's private Workout Coach project supports the same monthly blueprints, weekly prescriptions and targeted adjustments as the Telegram coach. The generic coaching rules and saved app fields are unchanged. The project saves through the reviewed proposal validator and serializable database adapter.
+Project instruction version `2026-12-17.1`. Coach presents one monthly plan, weekly workout or adjustment and links its exact review. Brian can reply **approve**, **save** or **save it** in the same chat. A direct “Want me to save it?” also accepts “yes” when that is the only question. The command uses the internal proposal ID. A still-current review issued before the update accepts the new replies and its original coded reply.
 
-The private project presents an exact review file and a short proposal-specific reply. The installed bridge reads the current desktop chat through the bundled Codex app-server. It checks the project folder, chat ID, preceding assistant presentation, latest matching user message, review contents, 48-hour validity and proposal digest. The write path checks current data and verifies all saved row fields. Retries return the original receipt. The operator runtime and SQLite approvals are separate from the Telegram service. See `coach/project_coach.py`, `coach/project_chat.py` and `coach/approvals.py`.
+The bridge checks the latest user reply against the single review in the preceding Coach final. It verifies the review contents, proposal digest, 48-hour approval window, athlete, project and current workout data. A retry returns the original verified receipt. Revisions require a new presentation. See `coach/project_coach.py`, `coach/project_chat.py` and `coach/approvals.py`.
 
-The private reader and writer use one operator-managed `active-project` file under `~/.local/share/briq-project-coach/`. Each supported project has its own fixed CLI checkout. Every query checks the checkout against the configured project reference. Production currently uses the dedicated training project. After the data checks and while writes are paused, hold `project.lock` and atomically replace `active-project` to switch both commands together. Refresh the context and confirm its recorded project before reopening writes. Pre-cutover approvals stay bound to their original project. Rehearse destination saves with `python3 coach/tests/project_staging_rehearsal.py --shared`, which writes to the synthetic staging athlete only. Retire the Telegram worker after acceptance.
+Coach summarizes a revision in ordinary workout terms. The confirmation names the plan, gives the first workout date when relevant and links to the app URL returned by the command. Receipts and field verification stay internal.
 
-Tests cover a missing or wrong approval, cross-chat replay, altered review contents and idempotent receipts. Staging rehearsals on both the source and Lost Plate Apps saved a synthetic month, week and adjustment and verified the app fields and three receipt replays. It restored the QA fixture and compared Brian's production fingerprint before and after. Production verification consists of real approved plans only. The historical Telegram service continues on its existing release.
-
+The private reader and writer use the production `training` tables in Lost Plate Apps. Engineering can run `python3 coach/tests/project_staging_rehearsal.py --shared` to exercise month, week and adjustment saves on the staging QA athlete. The dedicated Telegram worker and original Supabase project were retired on 11 December.
 
 ## Purposeful exercise notes — 2026-11-02
 
